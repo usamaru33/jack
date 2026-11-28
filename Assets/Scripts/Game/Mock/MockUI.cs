@@ -301,7 +301,7 @@ namespace BlockClimber.Game.Mock
 
             NewText(column, "VERTICAL BLOCK BREAKER", 11, Sky);
             var title = NewText(column, "BLOCK\n<color=#38bdf8>CLIM</color><color=#fbbf24>BER</color>", 52, Color.white);
-            title.lineSpacing = 0.9f;
+            title.lineSpacing = 1.05f;
             NewText(column, "バーは存在しない。\n足場の上を左右に転がるボールを<color=#7dd3fc>2段ジャンプ</color>で操り、頭上のブロックを砕いて頂上を目指せ！",
                 13, Slate300, FontStyle.Normal);
 
