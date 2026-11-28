@@ -403,7 +403,7 @@ namespace BlockClimber.Game.Mock
 
         GameObject BuildClearScreen()
         {
-            var overlay = BuildResultScreen("ClearScreen", "👑", Amber, "SUMMIT REACHED!", "頂上制覇！", "見事すべてのブロック層を突破しました！",
+            var overlay = BuildResultScreen("ClearScreen", "♛", Amber, "SUMMIT REACHED!", "頂上制覇！", "見事すべてのブロック層を突破しました！",
                 "CLEAR TIME", "TOTAL JUMPS", out _clearTime, out _clearJumps, out var column);
             var next = NewButton(column, "次のステージへ挑戦", true, () => NextPressed?.Invoke(), 16);
             Size(next, 50f);
@@ -415,7 +415,7 @@ namespace BlockClimber.Game.Mock
 
         GameObject BuildGameOverScreen()
         {
-            var overlay = BuildResultScreen("GameOverScreen", "💥", Rose, "FELL INTO THE ABYSS", "GAME OVER", "足場を失い、奈落の底へ落ちてしまった…",
+            var overlay = BuildResultScreen("GameOverScreen", "✸", Rose, "FELL INTO THE ABYSS", "GAME OVER", "足場を失い、奈落の底へ落ちてしまった…",
                 "MAX ALTITUDE / 到達高度", "BLOCKS BROKEN / 破壊数", out _overAltitude, out _overBroken, out var column);
             var retry = NewButton(column, "RETRY / もう一度挑戦", true, () => RetryPressed?.Invoke(), 16);
             Size(retry, 50f);

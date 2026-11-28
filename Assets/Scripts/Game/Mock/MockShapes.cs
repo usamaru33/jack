@@ -182,7 +182,7 @@ namespace BlockClimber.Game.Mock
                     {
                         "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo UI", "Meiryo",
                         "Noto Sans CJK JP", "Noto Sans JP", "MS Gothic", "Arial",
-                        // 記号（↻ ♪ 👑 💥 など）の予備
+                        // 記号（↻ ♪ ♛ ✸ など）の予備
                         "Segoe UI Symbol", "Segoe UI Emoji", "Apple Symbols",
                     }, 32);
                     _font.hideFlags = HideFlags.DontSave;
