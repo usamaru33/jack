@@ -1,0 +1,27 @@
+{
+  "phase": 1,
+  "name": "若葉の段",
+  "height": 40.0,
+  "startLeafId": "p1-00",
+  "startX": 2.5,
+  "leaves": [
+    { "id": "p1-00", "x": 5.0, "y": 0.0, "segments": 16, "type": "ground" },
+    { "id": "p1-01", "x": 2.0, "y": 3.3, "segments": 6, "type": "young" },
+    { "id": "p1-02", "x": 6.5, "y": 6.6, "segments": 4, "type": "yellow" },
+    { "id": "p1-03", "x": 2.5, "y": 9.9, "segments": 5, "type": "young" },
+    { "id": "p1-04", "x": 7.0, "y": 13.2, "segments": 5, "type": "yellow" },
+    { "id": "p1-05", "x": 3.0, "y": 16.5, "segments": 4, "type": "young" },
+    { "id": "p1-06", "x": 7.5, "y": 19.8, "segments": 4, "type": "yellow" },
+    { "id": "p1-07", "x": 2.5, "y": 23.1, "segments": 4, "type": "withered" },
+    { "id": "p1-08", "x": 7.0, "y": 24.6, "segments": 4, "type": "yellow" },
+    { "id": "p1-09", "x": 2.5, "y": 27.6, "segments": 5, "type": "yellow" },
+    { "id": "p1-10", "x": 7.5, "y": 27.6, "segments": 5, "type": "yellow" },
+    { "id": "p1-11", "x": 3.0, "y": 33.6, "segments": 4, "type": "young" },
+    { "id": "p1-12", "x": 7.0, "y": 36.9, "segments": 4, "type": "yellow" },
+    { "id": "p1-13", "x": 3.0, "y": 39.6, "segments": 5, "type": "young" }
+  ],
+  "thickets": [
+    { "y": 30.0, "rows": 1, "floorLeafIds": ["p1-09", "p1-10"] }
+  ],
+  "stalks": [ { "x": 5.0, "yFrom": 0.0, "yTo": 40.0 } ]
+}

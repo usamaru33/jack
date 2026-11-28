@@ -1,0 +1,42 @@
+{
+  "stepsPerSecond": 240,
+  "stageWidth": 10.0,
+  "jack": {
+    "runSpeed": 5.0,
+    "gravity": 36.2,
+    "firstJumpSpeed": 19.3,
+    "secondJumpSpeed": 15.2,
+    "maxFallSpeed": 23.3,
+    "radius": 0.24,
+    "coyoteTime": 0.12,
+    "jumpBufferTime": 0.14,
+    "bounceFactor": 0.38,
+    "contactTolerance": 0.12,
+    "secondJumpOnlyWhileRising": true,
+    "noSecondJumpAfterBlockHit": true
+  },
+  "leaf": {
+    "segmentWidth": 0.6,
+    "thickness": 0.3,
+    "durations": {
+      "young": 3.0,
+      "yellow": 1.8,
+      "withered": 1.0,
+      "wormeaten": 1.2,
+      "ground": null
+    },
+    "trembleLeadTime": 0.4,
+    "regrowTime": 5.0,
+    "holeTimeReduction": 0.4
+  },
+  "stalk": {
+    "width": 0.3
+  },
+  "thicket": {
+    "rowHeight": 0.6,
+    "safeTopTime": 3.0
+  },
+  "validation": {
+    "reachMargin": 0.3
+  }
+}
