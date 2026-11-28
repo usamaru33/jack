@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static BlockClimber.Game.Mock.MockShapes;
+using static BlockClimber.Game.Mock.UiKit;
 
 namespace BlockClimber.Game.Mock
 {
@@ -26,7 +27,7 @@ namespace BlockClimber.Game.Mock
     /// モックのHTML UI（HUD・スタート・クリア・ゲームオーバー）を uGUI で組み立てる。
     /// 基準解像度はモックのコンテナ 480×860（CSS px ≒ キャンバス単位）。
     /// </summary>
-    public sealed class MockUI : MonoBehaviour
+    public sealed class MockUI : MonoBehaviour, IMockUI
     {
         public const float ReferenceWidth = 480f;
         public const float ReferenceHeight = 860f;
@@ -36,7 +37,6 @@ namespace BlockClimber.Game.Mock
         static readonly Color Rose = Hex("#fb7185");
         static readonly Color Slate300 = Hex("#cbd5e1");
         static readonly Color Slate400 = Hex("#94a3b8");
-        static readonly Color TextMain = Hex("#f8fafc");
         static readonly Color Glass = Rgba(15, 23, 42, 0.82f);
 
         CanvasScaler _scaler;
@@ -70,17 +70,7 @@ namespace BlockClimber.Game.Mock
 
         public void Build(MockConfig config)
         {
-            var canvasObject = new GameObject("Canvas");
-            canvasObject.transform.SetParent(transform, false);
-            var canvas = canvasObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            _scaler = canvasObject.AddComponent<CanvasScaler>();
-            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            _scaler.referenceResolution = new Vector2(ReferenceWidth, ReferenceHeight);
-            canvasObject.AddComponent<GraphicRaycaster>();
-
-            _container = NewRect("Container", canvasObject.transform);
-            Stretch(_container);
+            _container = NewCanvas(transform, out _scaler);
 
             var tap = NewImage("TapArea", _container, Color.clear);
             Stretch(tap.rectTransform);
@@ -93,37 +83,12 @@ namespace BlockClimber.Game.Mock
         }
 
         /// <summary>ゲーム画面の位置（画面に対する割合）に UI を合わせる。</summary>
-        public void Layout(UnityEngine.Rect viewport, bool matchHeight)
-        {
-            _scaler.matchWidthOrHeight = matchHeight ? 1f : 0f;
-            _container.anchorMin = viewport.min;
-            _container.anchorMax = viewport.max;
-            _container.offsetMin = _container.offsetMax = Vector2.zero;
-        }
+        public void Layout(UnityEngine.Rect viewport, bool matchHeight) => FitContainer(_container, _scaler, viewport, matchHeight);
+
+        /// <summary>脈動：2秒周期で 0.95 → 1.05 → 0.95。</summary>
+        public void AnimateStart(float time) => StartButton.localScale = Vector3.one * (1f - 0.05f * Mathf.Cos(time * Mathf.PI));
 
         // ---- 部品 ----
-
-        static RectTransform NewRect(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            return (RectTransform)go.transform;
-        }
-
-        static void Stretch(RectTransform rect)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-        }
-
-        static void Place(RectTransform rect, Vector2 anchor, Vector2 position, Vector2 size)
-        {
-            rect.anchorMin = rect.anchorMax = anchor;
-            rect.pivot = anchor;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-        }
 
         static Image NewImage(string name, Transform parent, Color color, int radius = 0)
         {
@@ -153,28 +118,6 @@ namespace BlockClimber.Game.Mock
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
-        }
-
-        static LayoutElement Size(Component component, float height = -1f, float width = -1f)
-        {
-            var element = component.gameObject.GetComponent<LayoutElement>();
-            if (element == null) element = component.gameObject.AddComponent<LayoutElement>();
-            if (height >= 0f) element.preferredHeight = height;
-            if (width >= 0f) element.preferredWidth = width;
-            return element;
-        }
-
-        static T Layout<T>(Component component, float spacing, RectOffset padding, TextAnchor align) where T : HorizontalOrVerticalLayoutGroup
-        {
-            var group = component.gameObject.AddComponent<T>();
-            group.spacing = spacing;
-            group.padding = padding;
-            group.childAlignment = align;
-            group.childControlWidth = true;
-            group.childControlHeight = true;
-            group.childForceExpandWidth = typeof(T) == typeof(VerticalLayoutGroup);
-            group.childForceExpandHeight = false;
-            return group;
         }
 
         Button NewButton(Transform parent, string label, bool primary, Action onClick, int fontSize = 16)
@@ -214,7 +157,7 @@ namespace BlockClimber.Game.Mock
         {
             var column = NewRect("Column", overlay.transform);
             Place(column, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, 0f));
-            Layout<VerticalLayoutGroup>(column, spacing, new RectOffset(), TextAnchor.MiddleCenter);
+            Group<VerticalLayoutGroup>(column, spacing, new RectOffset(), TextAnchor.MiddleCenter);
             var fitter = column.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             return column;
@@ -228,7 +171,7 @@ namespace BlockClimber.Game.Mock
             Place(panel.rectTransform, new Vector2(0f, 1f), new Vector2(12f, -12f), new Vector2(150f, 0f));
             var outline = panel.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color(1f, 1f, 1f, 0.12f);
-            Layout<VerticalLayoutGroup>(panel, 6f, new RectOffset(12, 12, 10, 10), TextAnchor.UpperLeft);
+            Group<VerticalLayoutGroup>(panel, 6f, new RectOffset(12, 12, 10, 10), TextAnchor.UpperLeft);
             panel.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             panel.raycastTarget = false;
 
@@ -240,7 +183,7 @@ namespace BlockClimber.Game.Mock
             Divider(panel.transform);
 
             var row = NewRect("SecondJump", panel.transform);
-            Layout<HorizontalLayoutGroup>(row, 8f, new RectOffset(), TextAnchor.MiddleLeft);
+            Group<HorizontalLayoutGroup>(row, 8f, new RectOffset(), TextAnchor.MiddleLeft);
             NewText(row, "2ND JUMP", 10, Slate300, alignment: TextAnchor.MiddleLeft);
             _badge = NewImage("Badge", row, Rgba(56, 189, 248, 0.2f), 9);
             Size(_badge, 18f, 56f);
@@ -307,13 +250,13 @@ namespace BlockClimber.Game.Mock
 
             var rules = NewImage("Rules", column, Glass, 14);
             rules.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.12f);
-            Layout<VerticalLayoutGroup>(rules, 10f, new RectOffset(14, 14, 12, 12), TextAnchor.UpperLeft);
+            Group<VerticalLayoutGroup>(rules, 10f, new RectOffset(14, 14, 12, 12), TextAnchor.UpperLeft);
             RuleRow(rules.transform, "1段目", Sky, "地上タップ：破壊ジャンプ（下から一撃粉砕）", "破壊オーラを纏い、頭上のブロックを突き上げて砕きます。");
             RuleRow(rules.transform, "2段目", Slate400, "空中タップ：軌道修正ジャンプ（破壊効果なし）", "空中で1回だけ再ジャンプ可能。ブロックは壊せず跳ね返ります。");
             RuleRow(rules.transform, "注意", Rose, "足場の踏みすぎ＆最下層からの落下に注意", "着地するたび足場も削れます。最下層の奈落へ落ちるとゲームオーバー！");
 
             var select = NewRect("StageSelect", column);
-            Layout<HorizontalLayoutGroup>(select, 10f, new RectOffset(), TextAnchor.MiddleCenter).childForceExpandWidth = true;
+            Group<HorizontalLayoutGroup>(select, 10f, new RectOffset(), TextAnchor.MiddleCenter).childForceExpandWidth = true;
             Size(select, 44f);
             _stageButtons = new Button[config.Stages.Count];
             _stageLabels = new Text[config.Stages.Count];
@@ -336,14 +279,14 @@ namespace BlockClimber.Game.Mock
         static void RuleRow(Transform parent, string tag, Color color, string title, string description)
         {
             var row = NewRect("Rule", parent);
-            Layout<HorizontalLayoutGroup>(row, 10f, new RectOffset(), TextAnchor.UpperLeft);
+            Group<HorizontalLayoutGroup>(row, 10f, new RectOffset(), TextAnchor.UpperLeft);
             var label = NewImage("Tag", row, new Color(color.r, color.g, color.b, 0.18f), 6);
             Size(label, 36f, 44f);
             var labelText = NewText(label.transform, tag, 10, color);
             Stretch(labelText.rectTransform);
 
             var texts = NewRect("Texts", row);
-            Layout<VerticalLayoutGroup>(texts, 2f, new RectOffset(), TextAnchor.UpperLeft);
+            Group<VerticalLayoutGroup>(texts, 2f, new RectOffset(), TextAnchor.UpperLeft);
             Size(texts, -1f, 300f).flexibleWidth = 1f;
             NewText(texts, title, 12, color, FontStyle.Bold, TextAnchor.UpperLeft);
             NewText(texts, description, 11, Slate400, FontStyle.Normal, TextAnchor.UpperLeft);
@@ -384,7 +327,7 @@ namespace BlockClimber.Game.Mock
             NewText(column, message, 13, Slate300, FontStyle.Normal);
 
             var stats = NewRect("Stats", column);
-            Layout<HorizontalLayoutGroup>(stats, 10f, new RectOffset(), TextAnchor.MiddleCenter).childForceExpandWidth = true;
+            Group<HorizontalLayoutGroup>(stats, 10f, new RectOffset(), TextAnchor.MiddleCenter).childForceExpandWidth = true;
             Size(stats, 70f);
             value1 = StatCard(stats, stat1);
             value2 = StatCard(stats, stat2);
@@ -395,7 +338,7 @@ namespace BlockClimber.Game.Mock
         {
             var card = NewImage("Stat", parent, Glass, 12);
             card.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.12f);
-            Layout<VerticalLayoutGroup>(card, 4f, new RectOffset(8, 8, 10, 10), TextAnchor.MiddleCenter);
+            Group<VerticalLayoutGroup>(card, 4f, new RectOffset(8, 8, 10, 10), TextAnchor.MiddleCenter);
             Size(card, 70f, 160f);
             NewText(card.transform, label, 10, Slate400);
             return NewText(card.transform, "-", 20, Color.white);

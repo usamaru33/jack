@@ -9,6 +9,13 @@ using static BlockClimber.Game.Mock.MockShapes;
 
 namespace BlockClimber.Game.Mock
 {
+    /// <summary>見た目の版。Polished＝HTMLモックの再現、Sketch＝ノートに鉛筆で描いたような最低限の見た目。</summary>
+    public enum MockStyle
+    {
+        Polished,
+        Sketch,
+    }
+
     public enum MockScreen
     {
         Start,
@@ -19,7 +26,8 @@ namespace BlockClimber.Game.Mock
 
     /// <summary>
     /// モック版の入口。Core（MockSimulation）を固定ステップで進め、表示（MockView）と UI（MockUI）に渡す。
-    /// シーン Assets/Scenes/Mock.unity に置く（メニュー BlockClimber/Rebuild Mock Scene で作り直せる）。
+    /// シーン Assets/Scenes/Mock.unity（Polished）と MockSketch.unity（手描き）に置く。
+    /// メニュー BlockClimber/Rebuild Mock Scenes で作り直せる。
     /// </summary>
     public sealed class MockGame : MonoBehaviour
     {
@@ -31,10 +39,11 @@ namespace BlockClimber.Game.Mock
         [SerializeField] TextAsset configJson;
         [SerializeField] Material spriteMaterial;
         [SerializeField] Camera gameCamera;
+        [SerializeField] MockStyle style = MockStyle.Polished;
 
         MockConfig _config;
-        MockView _view;
-        MockUI _ui;
+        IMockView _view;
+        IMockUI _ui;
         MockSound _sound;
         Camera _backdrop;
         MockSimulation _simulation;
@@ -47,7 +56,8 @@ namespace BlockClimber.Game.Mock
         public MockScreen Screen { get; private set; } = MockScreen.Start;
         public MockSimulation Simulation => _simulation;
         public int StageIndex => _stageIndex;
-        public MockUI UI => _ui;
+        public IMockUI UI => _ui;
+        public MockStyle Style => style;
         public bool IsInitialized => _config != null;
 
         void Awake()
@@ -77,19 +87,18 @@ namespace BlockClimber.Game.Mock
             _backdrop = new GameObject("Backdrop Camera").AddComponent<Camera>();
             _backdrop.transform.SetParent(transform, false);
             _backdrop.clearFlags = CameraClearFlags.SolidColor;
-            _backdrop.backgroundColor = Hex("#090d16");
+            _backdrop.backgroundColor = style == MockStyle.Sketch ? Hex("#cfc6b4") : Hex("#090d16");
             _backdrop.cullingMask = 0;
             _backdrop.depth = -10;
 
             EnsureEventSystem();
 
             _sound = gameObject.AddComponent<MockSound>();
-            _view = new GameObject("View").AddComponent<MockView>();
-            _view.transform.SetParent(transform, false);
+            var sketch = style == MockStyle.Sketch;
+            _view = sketch ? AddChild<SketchView>("View") : (IMockView)AddChild<MockView>("View");
             _view.Initialize(_config, spriteMaterial, gameCamera);
 
-            _ui = new GameObject("UI").AddComponent<MockUI>();
-            _ui.transform.SetParent(transform, false);
+            _ui = sketch ? AddChild<SketchUI>("UI") : (IMockUI)AddChild<MockUI>("UI");
             _ui.Build(_config);
             _ui.TapArea.Tapped += OnPointerTap;
             _ui.StartPressed += StartGame;
@@ -103,6 +112,13 @@ namespace BlockClimber.Game.Mock
             UpdateLayout(true);
             NewStage();
             ShowOnly(MockScreen.Start);
+        }
+
+        T AddChild<T>(string name) where T : Component
+        {
+            var child = new GameObject(name).AddComponent<T>();
+            child.transform.SetParent(transform, false);
+            return child;
         }
 
         static void EnsureEventSystem()
@@ -219,12 +235,7 @@ namespace BlockClimber.Game.Mock
             _view.Render(current, dt, simulating);
             _ui.UpdateHud(current, _hintHidden);
 
-            if (Screen == MockScreen.Start)
-            {
-                // 脈動：2秒周期で 0.95 → 1.05 → 0.95
-                var pulse = 1f + 0.05f * -Mathf.Cos(Time.unscaledTime * Mathf.PI);
-                _ui.StartButton.localScale = Vector3.one * pulse;
-            }
+            if (Screen == MockScreen.Start) _ui.AnimateStart(Time.unscaledTime);
         }
 
         void ReadKeyboard()

@@ -9,7 +9,7 @@ namespace BlockClimber.Game.Mock
     /// モックのゲーム画面（Canvas 2D の描画部分）。Core のスナップショットとイベントを受けて描くだけ。
     /// 座標はモックの px（y 上向き）を 42px＝1ユニットに直して置く。
     /// </summary>
-    public sealed class MockView : MonoBehaviour
+    public sealed class MockView : MonoBehaviour, IMockView
     {
         // 並び順（Order in Layer）
         const int OrderBackground = -100;

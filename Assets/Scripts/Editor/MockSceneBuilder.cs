@@ -9,15 +9,23 @@ namespace BlockClimber.EditorTools
 {
     /// <summary>
     /// モック版（ブロック崩し）を遊ぶシーンを作り直す。画面の中身は実行時に MockGame が組み立てる。
+    /// Mock.unity＝HTMLモックの再現、MockSketch.unity＝手描きの最低限の見た目（ルールは同じ）。
     /// バッチモード: -executeMethod BlockClimber.EditorTools.MockSceneBuilder.Build
     /// </summary>
     public static class MockSceneBuilder
     {
         public const string ScenePath = "Assets/Scenes/Mock.unity";
+        public const string SketchScenePath = "Assets/Scenes/MockSketch.unity";
         public const string ConfigPath = "Assets/Config/mock_config.json";
 
-        [MenuItem("BlockClimber/Rebuild Mock Scene")]
+        [MenuItem("BlockClimber/Rebuild Mock Scenes")]
         public static void Build()
+        {
+            BuildScene(ScenePath, MockStyle.Polished);
+            BuildScene(SketchScenePath, MockStyle.Sketch);
+        }
+
+        static void BuildScene(string path, MockStyle style)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -41,10 +49,11 @@ namespace BlockClimber.EditorTools
             serialized.FindProperty("spriteMaterial").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Material>(UnlitSprite.MaterialAssetPath);
             serialized.FindProperty("gameCamera").objectReferenceValue = camera;
+            serialized.FindProperty("style").enumValueIndex = (int)style;
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log($"MockSceneBuilder: saved {ScenePath}");
+            EditorSceneManager.SaveScene(scene, path);
+            Debug.Log($"MockSceneBuilder: saved {path}");
         }
     }
 }

@@ -18,12 +18,14 @@ namespace BlockClimber.Tests.PlayMode
     {
         const string MockScenePath = "Assets/Scenes/Mock.unity";
 
-        static IEnumerator LoadMockScene()
+        const string SketchScenePath = "Assets/Scenes/MockSketch.unity";
+
+        static IEnumerator LoadMockScene(string path = MockScenePath)
         {
 #if UNITY_EDITOR
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MockScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Single));
 #else
-            yield return SceneManager.LoadSceneAsync("Mock", LoadSceneMode.Single);
+            yield return SceneManager.LoadSceneAsync(Path.GetFileNameWithoutExtension(path), LoadSceneMode.Single);
 #endif
             yield return null;
         }
@@ -93,6 +95,31 @@ namespace BlockClimber.Tests.PlayMode
             game.SelectStage(1);
             Assert.AreEqual(game.Simulation.Stage.Config.Name, "HARD");
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator MKP13_SketchSceneUsesSketchStyleAndPlays()
+        {
+            yield return LoadMockScene(SketchScenePath);
+            var game = Object.FindAnyObjectByType<MockGame>();
+            Assert.IsNotNull(game, "MockSketch シーンに MockGame がない");
+            Assert.AreEqual(MockStyle.Sketch, game.Style);
+            Assert.IsInstanceOf<SketchUI>(game.UI);
+            Assert.IsNotNull(Object.FindAnyObjectByType<SketchView>(), "手描きの画面が作られていない");
+            Assert.IsTrue(game.UI.StartScreen.activeSelf);
+
+            var sprites = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var sprite in sprites)
+            {
+                Assert.AreEqual(UnlitSprite.ShaderName, sprite.sharedMaterial.shader.name, $"{sprite.name} が照明を使わないマテリアルではない");
+            }
+
+            game.StartGame();
+            yield return Frames(5);
+            game.OnPointerTap();
+            yield return Frames(3);
+            Assert.AreEqual(1, game.Simulation.Snapshot.Jumps);
+            Assert.IsFalse(game.Simulation.Snapshot.Ball.Grounded);
         }
     }
 }
