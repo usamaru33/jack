@@ -1,0 +1,42 @@
+{
+  "stepsPerSecond": 240,
+  "worldWidth": 420.0,
+  "ball": {
+    "gravity": 1520.0,
+    "horizontalSpeed": 210.0,
+    "firstJumpSpeed": 810.0,
+    "secondJumpSpeed": 640.0,
+    "maxFallSpeed": 980.0,
+    "radius": 10.0,
+    "coyoteTime": 0.12,
+    "jumpBufferTime": 0.14,
+    "bounceFactor": 0.38,
+    "contactTolerance": 5.0,
+    "groundSnapDistance": 3.0,
+    "groundOverlapRatio": 0.65
+  },
+  "damage": {
+    "top": 1,
+    "bottomAttack": 4,
+    "side": 1
+  },
+  "abyssDepth": 140.0,
+  "blocks": {
+    "sideMargin": 14.0,
+    "gap": 4.0,
+    "height": 26.0,
+    "baseHp": 5,
+    "normalHp": 4,
+    "hardHp": 6
+  },
+  "generation": {
+    "holeCandidateChance": 0.65,
+    "holeChanceMultiplier": 2.5,
+    "goalOffset": 20.0,
+    "metersPerLayer": 10
+  },
+  "stages": [
+    { "name": "NORMAL", "layers": 10, "layerSpacing": 138.0, "columns": 7, "hardRate": 0.15, "holeChance": 0.18 },
+    { "name": "HARD", "layers": 15, "layerSpacing": 144.0, "columns": 7, "hardRate": 0.35, "holeChance": 0.25 }
+  ]
+}
