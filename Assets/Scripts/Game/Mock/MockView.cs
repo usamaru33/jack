@@ -94,6 +94,7 @@ namespace BlockClimber.Game.Mock
             _config = config;
             _material = material;
             _camera = targetCamera;
+            gameObject.AddComponent<TextMeshRefresher>();
 
             _background = NewSprite("Background", transform, VerticalGradient("bgLow", (0f, Hex("#0f172a")), (1f, Hex("#1e293b"))), OrderBackground);
             BuildBall();

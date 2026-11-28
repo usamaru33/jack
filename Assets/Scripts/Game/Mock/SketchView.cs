@@ -67,6 +67,7 @@ namespace BlockClimber.Game.Mock
             _material = material;
             _camera = targetCamera;
             _camera.backgroundColor = Paper;
+            gameObject.AddComponent<TextMeshRefresher>();
 
             var diameter = config.Ball.Radius * 2f;
             _ballIdle = Ball("idle", diameter, Color.white, Pencil);
